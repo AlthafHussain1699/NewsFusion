@@ -57,16 +57,6 @@ def get_bbc_top(headline_limit=5):
         url = "https://www.bbc.com"
         soup = _get_soup(url)
 
-    # site-specific attempt: BBC uses promo headings with class 'gs-c-promo-heading__title'
-    items = []
-    for h in soup.find_all("h3", class_="gs-c-promo-heading__title"):
-        a = h.find_parent("a")
-        href = a["href"] if a and a.has_attr("href") else None
-        if href:
-            href = urljoin("https://www.bbc.com", href)
-        items.append((h.get_text(strip=True), href or url))
-    if len(items) >= headline_limit:
-        return _unique_texts(items, limit=headline_limit)
     # fallback
     return _fallback_headlines(soup, url, headline_limit)
 
@@ -92,7 +82,7 @@ def get_indiatoday_top(headline_limit=5):
     for sel in ['.featured-article h2 a', '.story-heading a', 'h2 a', 'h3 a', 'a.story__link']:
         for a in soup.select(sel):
             href = a.get("href")
-            if not href: 
+            if not href:    
                 continue
             href = urljoin(url, href)
             items.append((a.get_text(strip=True), href))
